@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>bloom.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Caveat:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #111;
+    --muted: #bbb;
+    --faint: #f0f0f0;
+    --blush: #fce8e8;
+    --sage: #a8c878;
+    --cream: #f8f5ef;
+    --font: 'Share Tech Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: var(--font);
+    background: #e8e8e8;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 20px 0;
+  }
+
+  .phone {
+    width: 390px;
+    min-height: 844px;
+    background: #fff;
+    position: relative;
+    overflow: hidden;
+    border-radius: 44px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.18), inset 0 0 0 1px rgba(0,0,0,0.08);
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 80px;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.active { display: block; opacity: 1; }
+
+  .status-bar {
+    padding: 14px 24px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-family: var(--font);
+    position: sticky;
+    top: 0;
+    background: #fff;
+    z-index: 100;
+  }
+
+  .nav-bar {
+    position: fixed;
+    bottom: 0;
+    width: 390px;
+    background: #fff;
+    border-top: 1px solid var(--faint);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 10px 0 24px;
+    z-index: 200;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    transition: color 0.15s;
+  }
+  .nav-item.active { color: var(--ink); }
+
+  .nav-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .nav-btn {
+    width: 44px;
+    height: 44px;
+    background: var(--ink);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: -18px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .nav-btn:active { transform: scale(0.95); }
+
+  .section-label {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 2.5px;
+    margin-bottom: 14px;
+  }
+
+  .divider { border: none; border-top: 1px solid var(--faint); }
+
+  /* HOME */
+  .home-header {
+    padding: 8px 24px 20px;
+    border-bottom: 1px solid var(--faint);
+  }
+  .home-greeting { font-size: 10px; color: var(--muted); letter-spacing: 2px; margin-bottom: 3px; }
+  .home-title { font-size: 28px; letter-spacing: -1.5px; }
+
+  .home-hero {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--faint);
+  }
+
+  .hero-subtitle {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    margin-top: 14px;
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  .order-modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--faint);
+  }
+  .order-mode {
+    padding: 20px 24px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .order-mode:hover { background: var(--cream); }
+  .order-mode:first-child { border-right: 1px solid var(--faint); }
+  .order-mode-title { font-size: 14px; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .order-mode-sub { font-size: 9px; color: var(--muted); letter-spacing: 2px; }
+
+  .earn-card {
+    margin: 20px 24px;
+    border: 1px solid var(--faint);
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .earn-card:hover { background: var(--cream); }
+  .earn-title { font-size: 14px; letter-spacing: -0.5px; margin-bottom: 5px; }
+  .earn-sub { font-size: 9px; color: var(--muted); letter-spacing: 2px; }
+
+  .quick-ritual {
+    padding: 20px 24px;
+    border-top: 1px solid var(--faint);
+  }
+
+  .ritual-row {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--faint);
+  }
+  .ritual-row:last-child { border-bottom: none; }
+  .ritual-num { font-size: 10px; color: var(--muted); min-width: 18px; }
+  .ritual-name { font-size: 15px; letter-spacing: -0.3px; }
+
+  /* ORDER */
+  .order-header { padding: 8px 24px 20px; border-bottom: 1px solid var(--faint); }
+  .order-title { font-size: 28px; letter-spacing: -1.5px; }
+
+  .product-list { padding: 0 24px; }
+  .product-item {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--faint);
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .product-item:hover { opacity: 0.7; }
+  .product-info { flex: 1; }
+  .product-name { font-size: 16px; letter-spacing: -0.5px; margin-bottom: 4px; }
+  .product-desc { font-size: 10px; color: var(--muted); letter-spacing: 1px; line-height: 1.6; }
+  .product-price { font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .product-badge {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    border: 1px solid var(--ink);
+    padding: 2px 6px;
+    display: inline-block;
+    margin-top: 6px;
+  }
+
+  /* REWARDS */
+  .rewards-header { padding: 8px 24px 20px; border-bottom: 1px solid var(--faint); }
+  .rewards-title { font-size: 28px; letter-spacing: -1.5px; }
+
+  .petals-card {
+    margin: 24px;
+    border: 1px solid var(--faint);
+    padding: 24px;
+    text-align: center;
+  }
+  .petals-count { font-size: 52px; letter-spacing: -3px; line-height: 1; margin-bottom: 6px; }
+  .petals-label { font-size: 9px; color: var(--muted); letter-spacing: 2.5px; }
+
+  .rewards-tasks { padding: 0 24px; }
+  .task-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--faint);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .task-name { font-size: 13px; letter-spacing: -0.3px; margin-bottom: 3px; }
+  .task-sub { font-size: 9px; color: var(--muted); letter-spacing: 1.5px; }
+  .task-pts { font-size: 12px; color: var(--ink); }
+
+  .perks-title { font-size: 9px; color: var(--muted); letter-spacing: 2.5px; padding: 20px 24px 12px; }
+  .perk-row {
+    margin: 0 24px 12px;
+    border: 1px solid var(--faint);
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .perk-name { font-size: 13px; letter-spacing: -0.3px; margin-bottom: 3px; }
+  .perk-cost { font-size: 10px; color: var(--muted); }
+  .perk-lock { font-size: 9px; color: var(--muted); letter-spacing: 1px; }
+
+  /* ACCOUNT */
+  .account-header { padding: 8px 24px 24px; border-bottom: 1px solid var(--faint); }
+  .account-name { font-size: 28px; letter-spacing: -1.5px; margin-bottom: 3px; }
+  .account-sub { font-size: 10px; color: var(--muted); letter-spacing: 1.5px; }
+
+  .account-stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    border-bottom: 1px solid var(--faint);
+  }
+  .account-stat {
+    padding: 18px 20px;
+    border-right: 1px solid var(--faint);
+    text-align: center;
+  }
+  .account-stat:last-child { border-right: none; }
+  .stat-num { font-size: 22px; letter-spacing: -1px; margin-bottom: 3px; }
+  .stat-label { font-size: 8px; color: var(--muted); letter-spacing: 2px; }
+
+  .menu-list { padding: 0 24px; }
+  .menu-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--faint);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
+    letter-spacing: -0.3px;
+    transition: opacity 0.15s;
+  }
+  .menu-item:hover { opacity: 0.5; }
+  .menu-arrow { color: var(--muted); font-size: 18px; }
+
+  .skin-log-preview {
+    margin: 20px 24px 0;
+    border: 1px solid var(--faint);
+    padding: 16px;
+  }
+  .log-header { font-size: 9px; letter-spacing: 2px; color: var(--muted); margin-bottom: 12px; }
+  .log-entry {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--faint);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .log-entry:last-child { border-bottom: none; }
+  .log-day { color: var(--muted); min-width: 28px; font-size: 10px; }
+
+  /* animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .screen.active > * { animation: fadeUp 0.3s ease forwards; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>&#9679;&#9679;&#9679; &#9651; 100%</span>
+    </div>
+
+    <div class="home-header">
+      <p class="home-greeting">hey, erika</p>
+      <p class="home-title">bloom.</p>
+      <p style="font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:4px">125 petals &nbsp;|&nbsp; 1.5x on delivery today</p>
+    </div>
+
+    <div class="home-hero">
+      <p class="section-label">— new arrival</p>
+      <p style="font-size:36px;line-height:1.05;letter-spacing:-2px;">gentle<br>giant<br>cleanser.</p>
+
+      <div style="display:flex;justify-content:center;margin:28px 0 16px">
+        <svg width="260" height="210" viewBox="0 0 260 210">
+          <!-- pouring figure -->
+          <ellipse cx="52" cy="28" rx="9" ry="11" fill="none" stroke="#111" stroke-width="1.6"/>
+          <circle cx="50" cy="25" r="1.8" fill="#111"/>
+          <circle cx="55" cy="25" r="1.8" fill="#111"/>
+          <path d="M49 31 Q52 33.5 57 31" stroke="#111" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+          <path d="M52 39 Q50 48 46 56 Q44 62 50 66" stroke="#111" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <path d="M52 39 Q60 48 64 54" stroke="#111" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <!-- arm holding dropper -->
+          <path d="M64 54 Q80 46 102 50" stroke="#111" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <rect x="100" y="44" width="6" height="18" rx="2" fill="none" stroke="#111" stroke-width="1.4"/>
+          <path d="M103 62 Q103 68 103 72" stroke="#111" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-dasharray="2,2"/>
+          <!-- cup -->
+          <path d="M82 195 Q80 140 80 100 Q80 88 130 86 Q180 88 180 100 Q180 140 178 195 Z" fill="var(--blush)" stroke="#111" stroke-width="1.6"/>
+          <ellipse cx="130" cy="99" rx="50" ry="13" fill="#f0efe9" stroke="#111" stroke-width="1.6"/>
+          <!-- green botanicals on top -->
+          <ellipse cx="130" cy="88" rx="38" ry="8" fill="#e4eeda" stroke="#111" stroke-width="1.2"/>
+          <circle cx="110" cy="85" r="3.5" fill="var(--sage)" opacity="0.85"/>
+          <circle cx="122" cy="82" r="2.5" fill="var(--sage)" opacity="0.8"/>
+          <circle cx="130" cy="80" r="4.5" fill="#7db84a" opacity="0.9"/>
+          <circle cx="139" cy="82" r="2.5" fill="var(--sage)" opacity="0.8"/>
+          <circle cx="150" cy="85" r="3.5" fill="var(--sage)" opacity="0.85"/>
+          <circle cx="116" cy="84" r="2" fill="#88b858" opacity="0.7"/>
+          <circle cx="144" cy="84" r="2" fill="#88b858" opacity="0.7"/>
+          <!-- pink swirl in drink -->
+          <path d="M95 130 Q115 120 130 130 Q145 140 165 130" stroke="#e8b4b4" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <path d="M90 148 Q112 137 130 146 Q148 155 170 146" stroke="#e8b4b4" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <!-- little drinking figure on cup -->
+          <ellipse cx="148" cy="152" rx="7" ry="8" fill="none" stroke="#111" stroke-width="1.3"/>
+          <circle cx="146" cy="150" r="1.3" fill="#111"/>
+          <circle cx="150" cy="150" r="1.3" fill="#111"/>
+          <path d="M145 154 Q148 156 151 154" stroke="#111" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <!-- straw -->
+          <line x1="155" y1="145" x2="160" y2="110" stroke="#111" stroke-width="1.3" stroke-linecap="round"/>
+          <!-- drip drops -->
+          <path d="M103 72 Q101 76 103 80 Q105 76 103 72Z" fill="#7db84a" opacity="0.6"/>
+          <path d="M103 83 Q102 86 103 89 Q104 86 103 83Z" fill="#7db84a" opacity="0.4"/>
+        </svg>
+      </div>
+
+      <p class="hero-subtitle">the debut formula<br>nine-botanical skin reset</p>
+    </div>
+
+    <div class="order-modes">
+      <div class="order-mode" onclick="goTo('order')">
+        <p class="order-mode-title">pick up</p>
+        <p class="order-mode-sub">order ahead</p>
+      </div>
+      <div class="order-mode" onclick="goTo('order')">
+        <p class="order-mode-title">delivery</p>
+        <p class="order-mode-sub">flexible delivery</p>
+      </div>
+    </div>
+
+    <div class="earn-card" onclick="goTo('rewards')">
+      <div>
+        <p class="earn-title">earn more petals</p>
+        <p class="earn-sub">unlock rewards with tasks</p>
+      </div>
+      <!-- cup mascot -->
+      <svg width="52" height="72" viewBox="0 0 52 72">
+        <path d="M8 64 L10 28 Q10 24 26 22 Q42 24 42 28 L44 64 Z" fill="var(--blush)" stroke="#111" stroke-width="1.4"/>
+        <ellipse cx="26" cy="28" rx="18" ry="6" fill="#f0efe9" stroke="#111" stroke-width="1.4"/>
+        <ellipse cx="26" cy="22" rx="14" ry="4" fill="#e4eeda" stroke="#111" stroke-width="1.1"/>
+        <line x1="32" y1="22" x2="35" y2="6" stroke="#111" stroke-width="1.3" stroke-linecap="round"/>
+        <ellipse cx="35" cy="5" rx="7" ry="8" fill="none" stroke="#111" stroke-width="1.3"/>
+        <circle cx="33" cy="3.5" r="1.2" fill="#111"/>
+        <circle cx="37" cy="3.5" r="1.2" fill="#111"/>
+        <path d="M33 7 Q35 8.5 37 7" stroke="#111" stroke-width="1" fill="none" stroke-linecap="round"/>
+        <path d="M15 44 Q20 42 26 44 Q32 46 37 44" stroke="#e8b4b4" stroke-width="1" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="quick-ritual">
+      <p class="section-label">— morning ritual</p>
+      <div class="ritual-row"><span class="ritual-num">01</span><span class="ritual-name">cleanse.</span></div>
+      <div class="ritual-row"><span class="ritual-num">02</span><span class="ritual-name">tone.</span></div>
+      <div class="ritual-row"><span class="ritual-num">03</span><span class="ritual-name">serum.</span></div>
+      <div class="ritual-row"><span class="ritual-num">04</span><span class="ritual-name">moisturise.</span></div>
+      <div class="ritual-row"><span class="ritual-num">05</span><span class="ritual-name">spf. always.</span></div>
+    </div>
+  </div>
+
+  <!-- ORDER -->
+  <div class="screen" id="screen-order">
+    <div class="status-bar"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9651; 100%</span></div>
+
+    <div class="order-header">
+      <p class="section-label">— shop</p>
+      <p class="order-title">order.</p>
+    </div>
+
+    <div style="padding:16px 24px;border-bottom:1px solid var(--faint);display:flex;gap:10px">
+      <div style="font-size:10px;letter-spacing:1.5px;border:1px solid var(--ink);padding:6px 14px;cursor:pointer">all</div>
+      <div style="font-size:10px;letter-spacing:1.5px;border:1px solid var(--faint);padding:6px 14px;color:var(--muted);cursor:pointer">cleanse</div>
+      <div style="font-size:10px;letter-spacing:1.5px;border:1px solid var(--faint);padding:6px 14px;color:var(--muted);cursor:pointer">treat</div>
+      <div style="font-size:10px;letter-spacing:1.5px;border:1px solid var(--faint);padding:6px 14px;color:var(--muted);cursor:pointer">protect</div>
+    </div>
+
+    <div class="product-list">
+
+      <div class="product-item">
+        <svg width="52" height="68" viewBox="0 0 52 68">
+          <!-- cleanser bottle -->
+          <rect x="12" y="18" width="28" height="44" rx="5" fill="var(--blush)" stroke="#111" stroke-width="1.4"/>
+          <rect x="18" y="10" width="16" height="12" rx="3" fill="#f0efe9" stroke="#111" stroke-width="1.3"/>
+          <rect x="21" y="5" width="10" height="7" rx="2" fill="#ddd" stroke="#111" stroke-width="1.2"/>
+          <!-- little face on bottle -->
+          <circle cx="23" cy="38" r="1.8" fill="#111"/>
+          <circle cx="29" cy="38" r="1.8" fill="#111"/>
+          <path d="M22 43 Q26 46 30 43" stroke="#111" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+          <path d="M14 28 Q10 32 12 38 Q14 44 18 42" stroke="#111" stroke-width="1" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="product-info">
+          <p class="product-name">gentle giant cleanser</p>
+          <p class="product-desc">nine-botanical skin reset<br>for all skin types</p>
+          <span class="product-badge">new arrival</span>
+        </div>
+        <p class="product-price">$36</p>
+      </div>
+
+      <div class="product-item">
+        <svg width="52" height="68" viewBox="0 0 52 68">
+          <!-- serum dropper -->
+          <rect x="18" y="24" width="16" height="38" rx="6" fill="#fce8e8" stroke="#111" stroke-width="1.4"/>
+          <rect x="20" y="14" width="12" height="14" rx="4" fill="#f0efe9" stroke="#111" stroke-width="1.3"/>
+          <ellipse cx="26" cy="13" rx="6" ry="4" fill="#ddd" stroke="#111" stroke-width="1.2"/>
+          <path d="M26 52 L26 62 Q25 65 26 67 Q27 65 26 62" stroke="#111" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <!-- glow lines -->
+          <path d="M36 30 Q40 28 42 30" stroke="var(--sage)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <path d="M36 36 Q41 34 43 36" stroke="var(--sage)" stroke-width="1" fill="none" stroke-linecap="round"/>
+          <circle cx="24" cy="38" r="1.5" fill="#111"/>
+          <circle cx="28" cy="38" r="1.5" fill="#111"/>
+          <path d="M23 42 Q26 44.5 29 42" stroke="#111" stroke-width="1" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="product-info">
+          <p class="product-name">glow serum</p>
+          <p class="product-desc">vitamin c. no sting.<br>promise.</p>
+        </div>
+        <p class="product-price">$52</p>
+      </div>
+
+      <div class="product-item">
+        <svg width="52" height="68" viewBox="0 0 52 68">
+          <!-- toner bottle flat -->
+          <rect x="10" y="20" width="32" height="42" rx="4" fill="#f0f8e8" stroke="#111" stroke-width="1.4"/>
+          <rect x="16" y="12" width="20" height="12" rx="3" fill="#e8f0e0" stroke="#111" stroke-width="1.3"/>
+          <rect x="19" y="7" width="14" height="7" rx="2" fill="#ddd" stroke="#111" stroke-width="1.2"/>
+          <!-- tiny plant inside -->
+          <path d="M26 52 L26 38" stroke="var(--sage)" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M26 44 Q20 40 18 36 Q22 36 26 40" fill="var(--sage)" opacity="0.6"/>
+          <path d="M26 40 Q32 36 34 32 Q30 32 26 36" fill="var(--sage)" opacity="0.6"/>
+          <circle cx="26" cy="30" r="3" fill="var(--sage)" opacity="0.8"/>
+        </svg>
+        <div class="product-info">
+          <p class="product-name">botanical toner</p>
+          <p class="product-desc">balance without stripping<br>fern + ginkgo extract</p>
+        </div>
+        <p class="product-price">$28</p>
+      </div>
+
+      <div class="product-item">
+        <svg width="52" height="68" viewBox="0 0 52 68">
+          <!-- balm pot -->
+          <ellipse cx="26" cy="50" rx="20" ry="10" fill="var(--blush)" stroke="#111" stroke-width="1.4"/>
+          <rect x="6" y="34" width="40" height="16" rx="0" fill="var(--blush)" stroke="#111" stroke-width="0"/>
+          <ellipse cx="26" cy="34" rx="20" ry="10" fill="#f8f0e8" stroke="#111" stroke-width="1.4"/>
+          <!-- flower on lid -->
+          <circle cx="26" cy="34" r="4" fill="none" stroke="#111" stroke-width="1.1"/>
+          <circle cx="26" cy="27" r="2.5" fill="none" stroke="#111" stroke-width="1"/>
+          <circle cx="26" cy="41" r="2.5" fill="none" stroke="#111" stroke-width="1"/>
+          <circle cx="19" cy="34" r="2.5" fill="none" stroke="#111" stroke-width="1"/>
+          <circle cx="33" cy="34" r="2.5" fill="none" stroke="#111" stroke-width="1"/>
+          <circle cx="26" cy="34" r="2" fill="#e8b4b4"/>
+        </svg>
+        <div class="product-info">
+          <p class="product-name">lip + eye balm</p>
+          <p class="product-desc">one pot. does everything.<br>rose + shea</p>
+        </div>
+        <p class="product-price">$24</p>
+      </div>
+
+      <div class="product-item">
+        <svg width="52" height="68" viewBox="0 0 52 68">
+          <!-- spf tube -->
+          <rect x="14" y="16" width="24" height="46" rx="12" fill="#fafaf0" stroke="#111" stroke-width="1.4"/>
+          <ellipse cx="26" cy="62" rx="12" ry="5" fill="#f0f0e0" stroke="#111" stroke-width="1.2"/>
+          <!-- sun drawing -->
+          <circle cx="26" cy="36" r="6" fill="none" stroke="#f0b830" stroke-width="1.4"/>
+          <circle cx="26" cy="36" r="2" fill="#f0b830"/>
+          <line x1="26" y1="27" x2="26" y2="24" stroke="#f0b830" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="26" y1="45" x2="26" y2="48" stroke="#f0b830" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="17" y1="36" x2="14" y2="36" stroke="#f0b830" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="35" y1="36" x2="38" y2="36" stroke="#f0b830" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="20" y1="30" x2="18" y2="28" stroke="#f0b830" stroke-width="1.1" stroke-linecap="round"/>
+          <line x1="32" y1="42" x2="34" y2="44" stroke="#f0b830" stroke-width="1.1" stroke-linecap="round"/>
+          <line x1="32" y1="30" x2="34" y2="28" stroke="#f0b830" stroke-width="1.1" stroke-linecap="round"/>
+          <line x1="20" y1="42" x2="18" y2="44" stroke="#f0b830" stroke-width="1.1" stroke-linecap="round"/>
+        </svg>
+        <div class="product-info">
+          <p class="product-name">daily spf 50</p>
+          <p class="product-desc">non-negotiable.<br>invisible finish.</p>
+          <span class="product-badge">bestseller</span>
+        </div>
+        <p class="product-price">$32</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- REWARDS -->
+  <div class="screen" id="screen-rewards">
+    <div class="status-bar"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9651; 100%</span></div>
+
+    <div class="rewards-header">
+      <p class="section-label">— your garden</p>
+      <p class="rewards-title">petals.</p>
+    </div>
+
+    <div class="petals-card">
+      <!-- flower illustration -->
+      <svg width="80" height="80" viewBox="0 0 80 80" style="margin-bottom:12px">
+        <circle cx="40" cy="40" r="8" fill="var(--blush)" stroke="#111" stroke-width="1.5"/>
+        <ellipse cx="40" cy="22" rx="8" ry="12" fill="var(--blush)" stroke="#111" stroke-width="1.4" transform="rotate(0 40 40)"/>
+        <ellipse cx="40" cy="22" rx="8" ry="12" fill="var(--blush)" stroke="#111" stroke-width="1.4" transform="rotate(45 40 40)"/>
+        <ellipse cx="40" cy="22" rx="8" ry="12" fill="var(--blush)" stroke="#111" stroke-width="1.4" transform="rotate(90 40 40)"/>
+        <ellipse cx="40" cy="22" rx="8" ry="12" fill="var(--blush)" stroke="#111" stroke-width="1.4" transform="rotate(135 40 40)"/>
+        <ellipse cx="40" cy="22" rx="8" ry="12" fill="var(--blush)" stroke="#111" stroke-width="1.4" transform="rotate(180 40 40)"/>
+        <ellipse cx="40" cy="22" rx="8" ry="12" fill="var(--blush)" stroke="#111" stroke-width="1.4" transform="rotate(225 40 40)"/>
+        <ellipse cx="40" cy="22" rx="8" ry="12" fill="var(--blush)" stroke="#111" stroke-width="1.4" transform="rotate(270 40 40)"/>
+        <ellipse cx="40" cy="22" rx="8" ry="12" fill="var(--blush)" stroke="#111" stroke-width="1.4" transform="rotate(315 40 40)"/>
+        <circle cx="40" cy="40" r="9" fill="#fce8e8" stroke="#111" stroke-width="1.5"/>
+        <circle cx="38" cy="38" r="1.5" fill="#111"/>
+        <circle cx="42" cy="38" r="1.5" fill="#111"/>
+        <path d="M37 42 Q40 44.5 43 42" stroke="#111" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      </svg>
+      <p class="petals-count">125</p>
+      <p class="petals-label">petals collected</p>
+    </div>
+
+    <div style="padding:0 24px 4px">
+      <p class="section-label">— tasks</p>
+    </div>
+    <div class="rewards-tasks">
+      <div class="task-item">
+        <div>
+          <p class="task-name">leave a skin note</p>
+          <p class="task-sub">share your week 1 experience</p>
+        </div>
+        <p class="task-pts">+20 ✿</p>
+      </div>
+      <div class="task-item">
+        <div>
+          <p class="task-name">refer a friend</p>
+          <p class="task-sub">they order, you bloom</p>
+        </div>
+        <p class="task-pts">+50 ✿</p>
+      </div>
+      <div class="task-item">
+        <div>
+          <p class="task-name">complete your ritual</p>
+          <p class="task-sub">log 7 days in a row</p>
+        </div>
+        <p class="task-pts">+30 ✿</p>
+      </div>
+      <div class="task-item">
+        <div>
+          <p class="task-name">first delivery</p>
+          <p class="task-sub">place your first order</p>
+        </div>
+        <p class="task-pts">+15 ✿</p>
+      </div>
+    </div>
+
+    <p class="perks-title">— redeem</p>
+
+    <div class="perk-row">
+      <div>
+        <p class="perk-name">free lip + eye balm</p>
+        <p class="perk-cost">100 petals</p>
+      </div>
+      <p style="font-size:9px;letter-spacing:1px;border:1px solid var(--ink);padding:4px 10px;cursor:pointer">redeem</p>
+    </div>
+    <div class="perk-row">
+      <div>
+        <p class="perk-name">$10 off next order</p>
+        <p class="perk-cost">200 petals</p>
+      </div>
+      <p class="perk-lock">locked</p>
+    </div>
+    <div class="perk-row">
+      <div>
+        <p class="perk-name">full ritual kit</p>
+        <p class="perk-cost">500 petals</p>
+      </div>
+      <p class="perk-lock">locked</p>
+    </div>
+  </div>
+
+  <!-- ACCOUNT -->
+  <div class="screen" id="screen-account">
+    <div class="status-bar"><span>9:41</span><span>&#9679;&#9679;&#9679; &#9651; 100%</span></div>
+
+    <div class="account-header">
+      <p class="section-label">— you</p>
+      <p class="account-name">erika.</p>
+      <p class="account-sub">member since jan 2025</p>
+    </div>
+
+    <div class="account-stat-row">
+      <div class="account-stat">
+        <p class="stat-num">125</p>
+        <p class="stat-label">petals</p>
+      </div>
+      <div class="account-stat">
+        <p class="stat-num">7</p>
+        <p class="stat-label">orders</p>
+      </div>
+      <div class="account-stat">
+        <p class="stat-num">12</p>
+        <p class="stat-label">log days</p>
+      </div>
+    </div>
+
+    <!-- skin log preview -->
+    <div style="padding:20px 24px 0">
+      <p class="section-label">— skin field notes</p>
+    </div>
+    <div class="skin-log-preview">
+      <div class="log-entry">
+        <span class="log-day">d.01</span>
+        <span>texture feels different already. maybe placebo. maybe not.</span>
+      </div>
+      <div class="log-entry">
+        <span class="log-day">d.04</span>
+        <span>the redness around my nose is calmer. still checking.</span>
+      </div>
+      <div class="log-entry">
+        <span class="log-day">d.07</span>
+        <span>dry patches on my chin: gone. i'm a believer now.</span>
+      </div>
+    </div>
+
+    <div style="padding:20px 24px 0">
+      <p class="section-label">— account</p>
+    </div>
+    <div class="menu-list">
+      <div class="menu-item"><span>order history</span><span class="menu-arrow">›</span></div>
+      <div class="menu-item"><span>skin notes</span><span class="menu-arrow">›</span></div>
+      <div class="menu-item"><span>addresses</span><span class="menu-arrow">›</span></div>
+      <div class="menu-item"><span>payment methods</span><span class="menu-arrow">›</span></div>
+      <div class="menu-item"><span>notifications</span><span class="menu-arrow">›</span></div>
+      <div class="menu-item" style="color:var(--muted)"><span>sign out</span><span class="menu-arrow">›</span></div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="nav-bar">
+    <div class="nav-item active" id="nav-home" onclick="goTo('home')">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+        <path d="M2 8 L9 2 L16 8 V16 H11 V12 H7 V16 H2 Z"/>
+      </svg>
+      home
+    </div>
+    <div class="nav-item" id="nav-order" onclick="goTo('order')">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+        <rect x="3" y="3" width="12" height="12" rx="2"/>
+        <line x1="6" y1="7" x2="12" y2="7"/>
+        <line x1="6" y1="10" x2="10" y2="10"/>
+      </svg>
+      order
+    </div>
+    <div class="nav-center">
+      <div class="nav-btn" onclick="goTo('home')">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="2" y="2" width="7" height="7" rx="1" fill="#fff"/>
+          <rect x="11" y="2" width="7" height="7" rx="1" fill="#fff"/>
+          <rect x="2" y="11" width="7" height="7" rx="1" fill="#fff"/>
+          <rect x="11" y="11" width="7" height="7" rx="1" fill="#fff"/>
+        </svg>
+      </div>
+    </div>
+    <div class="nav-item" id="nav-rewards" onclick="goTo('rewards')">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+        <path d="M9 2 L11 7 L16 7 L12 11 L14 16 L9 13 L4 16 L6 11 L2 7 L7 7 Z"/>
+      </svg>
+      petals
+    </div>
+    <div class="nav-item" id="nav-account" onclick="goTo('account')">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+        <circle cx="9" cy="6" r="3.5"/>
+        <path d="M2 16 Q2 11 9 11 Q16 11 16 16"/>
+      </svg>
+      me
+    </div>
+  </nav>
+
+</div>
+
+<script>
+  function goTo(page) {
+    document.querySelectorAll('.screen').forEach(s => {
+      s.classList.remove('active');
+      s.style.opacity = '0';
+    });
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+    const screen = document.getElementById('screen-' + page);
+    const nav = document.getElementById('nav-' + page);
+
+    if (screen) {
+      screen.classList.add('active');
+      screen.scrollTop = 0;
+      setTimeout(() => screen.style.opacity = '1', 10);
+    }
+    if (nav) nav.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
